@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شبیه‌ساز مدار منطقی</title>
+<meta name="claude:search" content="شبیه‌ساز مدار منطقی به زبان فارسی. دروازه‌ها، کلید، کلید SPDT، منبع ۰ و ۵ ولت، لامپ و پالس ساعت را می‌چینید، سیم‌کشی می‌کنید و جدول درستی می‌سازید. Logic circuit simulator.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#242424;--ink:#f3f3f3;--dot:#555;--hi:#ff5244;--lo:#4aa3ff;--un:#e8d24a;--sel:#ff9c00;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px 'Droid Sans',Roboto,Tahoma,sans-serif}
+.bar{flex:none;padding:6px 10px;font-weight:bold;color:#ddd;background:linear-gradient(#6b6b6b,#333);border-bottom:1px solid #111;text-shadow:0 1px 2px #000}
+button{font:inherit;white-space:nowrap;padding:8px 12px;color:#111;background:linear-gradient(#fff,#ccc 85%,#999);border:1px solid #666;border-radius:4px}
+button:active,#menu button:active{background:linear-gradient(#ffd05c,#ff8a00)}
+input{font:inherit;width:100%;padding:9px;margin-bottom:8px;border:2px solid #999;border-radius:6px;background:#fff;color:#111}
+input:focus{outline:0;border-color:var(--sel)}
+#parts{display:flex;gap:4px;padding:6px;overflow-x:auto;flex:none;background:#181818;border-bottom:1px solid #444}
+#menu{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid #777}
+#menu button{border-radius:0;border-width:0 0 0 1px;white-space:normal;font-size:12px;min-height:42px;padding:4px 2px;background:linear-gradient(#fdfdfd,#d0d0d0)}
+#msg{padding:4px 10px;min-height:28px;flex:none;color:#bbb}
+svg{flex:1;min-height:0;width:100%;touch-action:none;user-select:none;background:radial-gradient(#333 1px,transparent 1px) 0 0/20px 20px}
+.body{fill:var(--panel);stroke:#ddd;stroke-width:1.5}
+.sel .body{stroke:var(--sel);stroke-width:3}
+text{fill:var(--ink);font-size:12px;text-anchor:middle;pointer-events:none}
+.w{fill:none;stroke-width:3;stroke:var(--dot)}
+.h{stroke:var(--hi);fill:var(--hi)}.l{stroke:var(--lo);fill:var(--lo)}.u,.x{stroke:var(--un);fill:var(--un)}.z{stroke:var(--dot);fill:var(--dot)}
+path.w{fill:none}path.x{stroke-dasharray:5 4}path.sel{stroke:var(--sel);stroke-width:6}
+g g>:not(.body):not(.hit){pointer-events:none}
+#bar2{display:flex;gap:6px;padding:4px 6px;background:#181818}#bar2[hidden],#bar2 [hidden]{display:none}
+.lead{fill:none;stroke:#ddd;stroke-width:1.5}
+.sel .lead{stroke:var(--sel)}
+.hit{fill:transparent;stroke:transparent;stroke-width:18}
+path.hit{fill:none}
+#panel{position:fixed;inset:0;overflow:auto;background:#000;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.pad{padding:10px}
+#top{display:flex;justify-content:space-between;align-items:center}#lang{padding:2px 10px}
+.item{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #444}
+.item div{flex:1;min-width:0;overflow-wrap:anywhere}small{display:block;color:#999}
+table{border-collapse:collapse;margin:10px auto;direction:ltr}td,th{border:1px solid var(--dot);padding:3px 12px;text-align:center}
+body{font-size:var(--fs,14px)}
+.body,.lead{stroke:var(--line,#ddd)}
+text,#menu button{font-size:calc(var(--fs,14px) - 2px)}
+#parts,#bar2{background:var(--chrome,#181818)}
+#panel,#msg{background:var(--bg);color:var(--ink)}
+.bar{background:var(--title,linear-gradient(#6b6b6b,#333))}
+button,#menu button{color:var(--btnink,#111);background:var(--btn,linear-gradient(#fff,#ccc 85%,#999));border-radius:var(--rad,4px)}
+button:active,#menu button:active{background:var(--press,linear-gradient(#ffd05c,#ff8a00))}
+#menu button{border-radius:0}
+#top button{padding:2px 9px}
+svg{background-image:radial-gradient(var(--grid,#333) 1px,transparent 1px)}
+h3{margin:14px 0 4px;color:var(--sel)}
+:root[data-ui=a16]{color-scheme:light;--bg:#fff;--panel:#eee;--ink:#111;--dot:#aaa;--line:#222;--chrome:#ddd;--grid:#ccc;--hi:#d32215;--lo:#1a5cb0;--un:#8a6d00;--title:linear-gradient(#777,#444);--btn:linear-gradient(#fff,#c4c4c4);--press:linear-gradient(#ffe77a,#f7a50c);--rad:8px}
+:root[data-ui=belle]{--bg:#111822;--panel:#233044;--line:#cfe3ff;--chrome:#080b10;--grid:#283448;--sel:#3db7ff;--title:linear-gradient(#2b2b2b,#000);--btn:linear-gradient(#46546a,#1b2330 55%,#26344a);--btnink:#fff;--press:linear-gradient(#4cc2ff,#0066c4);--rad:11px}
+:root[data-ui=hc]{--bg:#03080d;--panel:#0b1d29;--ink:#e6f7ff;--line:#33b5e5;--chrome:#000;--grid:#11303f;--title:linear-gradient(#000 92%,#33b5e5 92%);--btn:linear-gradient(#22323d,#17242d);--btnink:#bfeaff;--press:linear-gradient(#33b5e5,#1b7ea6);--rad:2px}
+#title{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+summary{padding:12px 4px;font-weight:bold;color:var(--sel);border-bottom:1px solid #555}details p{white-space:pre-line;line-height:1.9}
+:root[data-ui=anna]{--bg:#0c1f33;--panel:#1d3a57;--line:#e8f2ff;--chrome:#06101c;--grid:#1c3a58;--sel:#ffc02e;--title:linear-gradient(#4a88c4,#123a63);--btn:linear-gradient(#f6f9fd,#a3b9cf);--press:linear-gradient(#7ad4ff,#1479c9);--rad:16px}
+#status,#dock,#sys{display:none;flex:none}#panel{z-index:3}
+button svg{display:none;flex:none;width:46px;height:36px;min-height:0;margin:0 auto;background:none}
+button svg .body{fill:#fff;stroke:#222}button svg .lead{stroke:#222}button svg text{fill:#222}
+:root:is([data-ui=belle],[data-ui=hc]) button svg .body{fill:#123;stroke:#fff}
+:root:is([data-ui=belle],[data-ui=hc]) button svg .lead{stroke:#fff}:root:is([data-ui=belle],[data-ui=hc]) button svg text{fill:#fff}
+:root:not([data-ui=a23]) #parts button svg{display:block}
+#menu button::before{content:attr(data-i);display:block;font-size:18px;margin-inline:4px}
+#status{justify-content:space-between;padding:2px 8px;font-size:11px;background:#000;color:#fff}
+#dock{gap:6px;padding:6px;background:var(--chrome,#181818)}#dock button{flex:1;font-size:18px}#dock button[hidden]{display:none}
+:root[data-ui=a16] #status{display:flex;background:linear-gradient(#ddd,#aaa);color:#000}
+:root[data-ui=a16] #dock{display:flex;background:linear-gradient(#999,#555)}
+:root[data-ui=a16] :is(#parts,#menu){display:none;position:fixed;left:0;right:0;bottom:58px;max-height:62%;overflow:auto;z-index:1;border-top:4px solid #777}
+:root[data-ui=a16] .p-open #parts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#000e}
+:root[data-ui=a16] .p-open #parts button{background:none;border:0;color:#fff;white-space:normal;font-size:11px}
+:root[data-ui=a16] .p-open #parts button svg .lead{stroke:#fff}:root[data-ui=a16] .p-open #parts button svg text{fill:#fff}
+:root[data-ui=a16] .m-open #menu{display:grid;grid-template-columns:repeat(3,1fr);background:#eee}
+:root[data-ui=a16] #menu button{min-height:66px;border:1px solid #bbb}
+:root[data-ui=hc] body{display:grid;grid-template:"top top" auto "menu menu" auto "msg msg" auto "parts canvas" minmax(0,1fr) "bar bar" auto "sys sys" auto/90px minmax(0,1fr)}
+:root[data-ui=hc] #top{grid-area:top}:root[data-ui=hc] #msg{grid-area:msg}:root[data-ui=hc] #bar2{grid-area:bar}
+:root[data-ui=hc] #menu{grid-area:menu;display:flex;overflow-x:auto;border:0;background:#000}
+:root[data-ui=hc] #menu button{flex:none;min-height:50px;padding:2px 12px;background:none;border:0;border-bottom:3px solid #33b5e5;color:#cfefff}
+:root[data-ui=hc] #parts{grid-area:parts;flex-direction:column;overflow-y:auto;min-height:0;background:#0b1a24;border-inline-end:2px solid #33b5e5}
+:root[data-ui=hc] #parts button{flex:none;white-space:normal;font-size:11px;background:none;border:0;border-bottom:1px solid #245}
+:root[data-ui=hc] #s{grid-area:canvas;height:100%}
+:root[data-ui=hc] #sys{grid-area:sys;display:flex;gap:40px;padding:4px 20px;background:#000}
+:root[data-ui=hc] #sys button{background:none;border:0;color:#bfeaff;font-size:22px}
+:root[data-ui=anna] #status{display:flex;background:#0a1a2c}
+:root[data-ui=anna] #dock{display:flex;background:linear-gradient(#2c4a6b,#0b1826);border-top:1px solid #7fb0dd}
+:root[data-ui=anna] :is(#parts,#menu),:root[data-ui=belle] :is(#parts,#menu){display:none}
+:root[data-ui=anna] .p-open #parts,:root[data-ui=anna] .m-open #menu{position:fixed;top:11%;left:6%;right:6%;max-height:74%;overflow:auto;z-index:1;padding:10px;border:2px solid #8fc4ee;border-radius:20px;background:#0b1826f5}
+:root[data-ui=anna] .p-open #parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+:root[data-ui=anna] .p-open #parts button{white-space:normal;font-size:11px}
+:root[data-ui=anna] .m-open #menu{display:flex;flex-direction:column;gap:5px}
+:root[data-ui=anna] #menu button{display:flex;align-items:center;gap:10px;min-height:38px;border-radius:12px;border:1px solid #6f9cc4;padding:3px 14px}
+:root[data-ui=belle] #status{display:flex;padding:5px 12px;border-bottom:3px solid #3db7ff}
+:root[data-ui=belle] #dock{display:flex;background:#000;justify-content:space-around}
+:root[data-ui=belle] #dock button{flex:none;width:58px;height:54px;border-radius:16px}
+:root[data-ui=belle] .p-open #parts{display:grid;position:fixed;inset:64px 0 68px;grid-template-columns:repeat(3,1fr);grid-auto-rows:86px;gap:10px;padding:12px;overflow:auto;z-index:1;background:#000e}
+:root[data-ui=belle] .p-open #parts button{white-space:normal;font-size:11px;border-radius:18px}
+:root[data-ui=belle] .m-open #menu{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:68px;max-height:70%;overflow:auto;z-index:1;background:#000;border-top:3px solid #3db7ff}
+:root[data-ui=belle] #menu button{display:flex;align-items:center;gap:14px;min-height:42px;padding:3px 18px;background:#111;border:0;border-bottom:1px solid #333;border-radius:0}
+</style>
+</head>
+<body>
+<div id="status" dir="ltr"></div>
+<div class="bar" id="top"><span id="title"></span><span dir="ltr"><button id="help">?</button> <button id="gear">⚙</button> <button id="fit">⛶</button> <button id="lang"></button></span></div>
+<nav id="parts"></nav>
+<div id="msg"></div>
+<svg id="s" direction="ltr"><g id="g"></g></svg>
+<div id="bar2" hidden></div>
+<nav id="menu"><button id="lib">کتابخانه</button><button id="tt">جدول درستی</button><button id="sym"></button><button id="del">حذف</button><button id="share"></button><button id="undo"></button><button id="time"></button><button id="redo"></button><button id="tools"></button><button id="clear">پاک کردن</button></nav>
+<nav id="dock"><button id="d-parts"></button><button id="d-menu"></button><button id="d-undo">↶</button><button id="d-fit">⛶</button></nav>
+<nav id="sys" dir="ltr"><button id="s-back">◁</button><button id="s-home">○</button><button id="s-recent">▢</button></nav>
+<div id="panel" hidden></div>
+<script>
+const $=i=>document.getElementById(i);
+const NAMES={IN:'کلید ورودی',PSU:'منبع ۰/۵V',SPDT:'کلید SPDT',LED:'لامپ',CLK:'پالس ساعت',AND:'AND',OR:'OR',NOT:'NOT',NAND:'NAND',NOR:'NOR',XOR:'XOR',XNOR:'XNOR',DFF:'فلیپ‌فلاپ D',JKFF:'فلیپ‌فلاپ JK',TFF:'فلیپ‌فلاپ T',SEG:'نمایشگر ۷ قسمتی',FA:'جمع‌کننده',MUX:'MUX 2:1'};
+let lang='fa';try{lang=localStorage.getItem('lc-lang')||'fa'}catch(e){}
+let en=lang!=='fa';const EL={};
+const EN={"کلید ورودی": "Input", "منبع ۰/۵V": "0/5V Supply", "کلید SPDT": "SPDT", "لامپ": "Lamp", "پالس ساعت": "Clock", "نماد: استاندارد": "Symbols: Standard", "نماد: کادری": "Symbols: Box", "تداخل: دو خروجی با مقدار متفاوت به یکدیگر وصل شده‌اند.": "Conflict: outputs with different values are connected.", "مدار پایدار نمی‌شود (نوسان).": "The circuit does not settle (oscillation).", "اکنون پایهٔ دوم را لمس کنید.": "Now tap the second pin.", "برای سیم‌کشی، دو پایه را به نوبت لمس کنید.": "To wire, tap two pins in turn.", "از نوار بالا یک قطعه انتخاب کنید.": "Choose a part from the top bar.", "ابتدا یک قطعه یا سیم را انتخاب کنید.": "Select a part or wire first.", "برای پاک کردن، دکمه را دوباره لمس کنید.": "Tap the button again to clear.", "بازگشت": "Back", "جدول درستی": "Truth table", "جدول درستی برای مدار دارای پالس ساعت ساخته نمی‌شود.": "No truth table for circuits with a clock.", "مدار باید ۱ تا ۸ ورودی و دست‌کم یک لامپ داشته باشد.": "The circuit needs 1 to 8 inputs and at least one lamp.", "نوسان": "Unstable", "شناور": "Floating", "؟": "?", "تداخل": "Conflict", "؟ یعنی مقدار نامعلوم است. ستون‌های ورودی، کلیدهای ورودی و منبع‌ها هستند.": "? means unknown. Input columns are the input switches and supplies.", "کتابخانهٔ مدارها": "Circuit library", "کتابخانه": "Library", "نام مدار": "Circuit name", "ذخیرهٔ مدار فعلی": "Save current circuit", "نام مدار را بنویسید.": "Enter a circuit name.", "مدار خالی است.": "The circuit is empty.", "مداری با این نام وجود دارد. برای جایگزینی، دوباره لمس کنید.": "This name exists. Tap again to replace it.", "مدار ذخیره شد.": "Circuit saved.", "ذخیره ممکن نیست.": "Could not save.", "کتابخانه خالی است.": "The library is empty.", " قطعه": " parts", "باز کردن": "Open", "حذف": "Delete", "مطمئنید؟": "Sure?", "پاک کردن": "Clear", "شبیه‌ساز مدار منطقی": "Logic Circuit Simulator"};
+const T=s=>!en?s:lang==='el'&&EL[EN[s]]||EN[s]||s;
+const not=a=>a===null?null:1-a,and=(a,b)=>a===0||b===0?0:a===1&&b===1?1:null,or=(a,b)=>a===1||b===1?1:a===0&&b===0?0:null,xor=(a,b)=>a===null||b===null?null:a^b;
+const F={AND:and,OR:or,NOT:not,NAND:(a,b)=>not(and(a,b)),NOR:(a,b)=>not(or(a,b)),XOR:xor,XNOR:(a,b)=>not(xor(a,b))};
+const SRC={IN:1,PSU:1,CLK:1};
+const BOX={DFF:[['D','CK'],['Q','Q̅']],JKFF:[['J','CK','K'],['Q','Q̅']],TFF:[['T','CK'],['Q','Q̅']],MUX:[['A','B','S'],['Y']],FA:[['A','B','Ci'],['S','Co']],SEG:[['8','4','2','1'],[]]};
+const FF={DFF:1,JKFF:1,TFF:1};
+const box=c=>BOX[c.t]||c.io;
+const nin=c=>box(c)?box(c)[0].length:SRC[c.t]?0:c.t==='NOT'||c.t==='LED'?1:Math.min(4,Math.max(2,+c.n||2));
+const ht=c=>{const k=box(c)?Math.max(box(c)[0].length,box(c)[1].length):F[c.t]?nin(c):1;return k<3?48:k*20+8};
+function pins(c){
+  if(c.t==='SPDT')return[[0,24],[72,10],[72,38]];
+  const h=ht(c),col=(k,x)=>Array.from({length:k},(_,i)=>[x,k<2?h/2:10+i*(h-20)/(k-1)]);
+  return[...col(nin(c),0),...col(box(c)?box(c)[1].length:c.t==='LED'?0:1,72)];
+}
+const side=(u,t)=>u.p.filter(p=>p.t===t).sort((a,b)=>a.y-b.y||a.x-b.x);
+function outs(c,read){
+  if(c.t==='BLK'){const u=c.u||(c.u=unpack(c.def));side(u,'IN').forEach((x,i)=>x.v=read(c,i));const R=solve(u);return side(u,'LED').map(x=>{const v=R.get(x.id+':0');return v===0||v===1?v:null})}
+  if(SRC[c.t])return[c.v];
+  if(F[c.t])return[c.o];
+  if(FF[c.t])return c.s===null?[null,null]:[c.s||0,1-(c.s||0)];
+  if(c.t==='MUX'){const a=read(c,0),b=read(c,1),k=read(c,2);return[k===0?a:k===1?b:a===b?a:null]}
+  if(c.t==='FA'){const a=read(c,0),b=read(c,1),k=read(c,2),x=xor(a,b);return[xor(x,k),or(and(a,b),and(k,x))]}
+  return[];
+}
+function gate(t,a){
+  if(t==='NOT')return not(a[0]);
+  const r=a.reduce(t.endsWith('AND')?and:t.endsWith('XOR')||t==='XNOR'?xor:or);
+  return t[0]==='N'||t==='XNOR'?not(r):r;
+}
+let S={p:[],w:[],id:1},sel=null,pend=null,pan={x:0,y:0},drag=null,note='';
+
+function solve(C=S){
+  const par={},find=k=>{while(par[k])k=par[k];return k},join=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[a]=b};
+  C.w.forEach(([a,b])=>join(a,b));
+  C.p.forEach(c=>{if(c.t==='SPDT')join(c.id+':0',c.id+':'+(c.v?2:1))});
+  let val={},stable=true;
+  const read=(c,i)=>{const v=val[find(c.id+':'+i)];return v===0||v===1?v:null};
+  const drive=()=>{const nx={};C.p.forEach(c=>outs(c,read).forEach((v,j)=>{
+    const k=find(c.id+':'+(nin(c)+j)),old=nx[k];
+    nx[k]=!(k in nx)||old===v?v:old==='X'?'X':old===null||v===null?null:'X';
+  }));const same=JSON.stringify(nx)===JSON.stringify(val);val=nx;return same};
+  const settle=()=>{
+    stable=false;
+    for(let n=0;n<60&&!stable;n++){
+      stable=drive();
+      for(const c of C.p){if(!F[c.t])continue;const o=gate(c.t,Array.from({length:nin(c)},(_,i)=>read(c,i)));if(o!==c.o){c.o=o;stable=false;drive()}}
+    }
+  };
+  for(let r=0;r<8;r++){
+    settle();let changed=false;
+    C.p.filter(c=>FF[c.t]).map(c=>{
+      const ck=read(c,1),edge=c.ck===0&&ck===1,q=c.s===undefined?0:c.s;let s=q;
+      if(edge){const a=read(c,0);
+        if(c.t==='DFF')s=a;
+        else if(c.t==='TFF')s=a&&q!==null?1-q:a===0?q:null;
+        else{const k=read(c,2);s=a&&k?(q===null?null:1-q):a===1&&k===0?1:a===0&&k===1?0:a===0&&k===0?q:null}}
+      return[c,ck,s,s!==q];
+    }).forEach(([c,ck,s,d])=>{c.ck=ck;c.s=s;if(d)changed=true});
+    if(!changed)break;
+  }
+  return{stable,find,get:k=>val[find(k)]};
+}
+const cls=v=>v===1?'h':v===0?'l':v==='X'?'x':v===null?'u':'z';
+const pos=k=>{const[id,i]=k.split(':'),c=S.p.find(p=>p.id==id),q=pins(c)[i];return[c.x+q[0],c.y+q[1],q[0]?1:-1]};
+
+let real=false;try{real=localStorage.getItem('lc-sym')==='1'}catch(e){}
+function part(c,R){
+  const t=c.t,H=ht(c),P=pins(c);
+  const L=d=>`<path class="lead" d="${d}"/>`,X=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`,O=(x,y,r)=>`<circle class="body" data-part="${c.id}" cx="${x}" cy="${y}" r="${r}"/>`;
+  let m=`<rect class="hit" data-part="${c.id}" x="10" width="52" height="${H}" style="stroke:none"/>`,name=c.n||'';
+  if(t==='IN'){m+=O(24,24,3)+O(48,24,3)+L(`M12 24H21M51 24H72M26 ${c.v?'23L46 23':'22L45 10'}`)+X(12,18,'+5V');name+=' = '+c.v}
+  else if(t==='PSU'){m+=O(36,24,16)+L('M52 24H72M20 24H12M12 16V32M8 19V29M4 22V26')+X(45,28,'+')+X(27,28,'−');name+=' '+(c.v?5:0)+'V'}
+  else if(t==='CLK'){m+=O(36,24,16)+L('M26 30H31V18H41V30H46M52 24H72');name='CLK '+c.v}
+  else if(t==='LED'){m+=`<path class="body" data-part="${c.id}" d="M18 12V36L40 24Z" style="fill:${R.get(c.id+':0')===1?'var(--hi)':'var(--panel)'}"/>`+L('M0 24H18M40 12V36M40 24H56V36M48 36H64M51 40H61M54 44H58M30 12L38 3M33 3H38V8M38 16L46 7M41 7H46V12')}
+  else if(t==='SPDT'){m+=O(16,24,3)+O(52,10,3)+O(52,38,3)+L(`M0 24H13M55 10H72M55 38H72M18 22.5L49 ${c.v?37:11}`)+X(40,9,'A')+X(40,46,'B')}
+  else{
+    m+=t==='MUX'?`<path class="body" data-part="${c.id}" d="M12 0L60 12V${H-12}L12 ${H}Z"/>`:`<rect class="body" data-part="${c.id}" x="12" width="48" height="${H}"/>`;
+    const k=nin(c);
+    P.forEach(([x,y],i)=>{const n=box(c)[i<k?0:1][i<k?i:i-k];m+=L(`M${x} ${y}H${i<k?12:60}`);m+=n==='CK'?L(`M12 ${y-6}L20 ${y}L12 ${y+6}`):X(i<k?21:51,y+4,n)});
+    if(t==='FA')m+=X(36,H/2+4,'Σ');
+    name=t==='BLK'?c.n:FF[t]?t.slice(0,-2)+'-FF':t;
+  }
+  return m+X(36,H+13,name);
+}
+function symbol(c,R){
+  if(!F[c.t])return part(c,R);
+  const t=c.t,h=ht(c),a=`class="body" data-part="${c.id}"`,x=t[0]==='X',tf=`transform="scale(1 ${h/48})" vector-effect="non-scaling-stroke"`;
+  const d=t==='NOT'?'M14 4L58 24L14 44Z':t.endsWith('AND')?'M14 2H36C65 2 65 46 36 46H14Z':'M12 2Q42 2 58 24Q42 46 12 46Q26 24 12 2Z';
+  let m=`<rect class="hit" data-part="${c.id}" x="10" width="52" height="${h}" style="stroke:none"/>`;
+  m+=`<path class="lead" d="${pins(c).slice(0,-1).map(([,y])=>`M0 ${y}H${t==='NOT'?16:x?11:19}`).join('')}M58 ${h/2}H72"/>`;
+  if(x)m+=`<path class="lead" ${tf} d="M7 2Q21 24 7 46"/>`;
+  m+=`<path ${a} ${tf} d="${d}"/>`;
+  if(t[0]==='N'||t==='XNOR')m+=`<circle ${a} cx="62" cy="${h/2}" r="4"/>`;
+  return m;
+}
+const symText=()=>$('sym').textContent=real?T('نماد: استاندارد'):T('نماد: کادری');
+$('sym').onclick=()=>{real=!real;try{localStorage.setItem('lc-sym',real?'1':'0')}catch(e){}symText();render()};
+symText();
+
+const DIG=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcfgd','abcefg','fgedc','afed','bcged','afged','afge'];
+const SEGP={a:'M28 22H44',b:'M46 24V40',c:'M46 46V62',d:'M28 64H44',e:'M26 46V62',f:'M26 24V40',g:'M28 43H44'};
+const sig=['IN','PSU','CLK','LED'];let hist=[],undo=[],z=1;
+const redo=[];const snap=()=>{redo.length=0;const j=JSON.stringify(S);if(undo[undo.length-1]!==j){undo.push(j);if(undo.length>50)undo.shift()}};
+function render(){
+  const R=solve();let h='';
+  S.w.forEach(([a,b],i)=>{const[x,y,d]=pos(a),[X,Y,D]=pos(b),p=route(x,y,d,X,Y,D);
+    h+=`<path class="w ${cls(R.get(a))} ${sel&&sel.w===i?'sel':''}" d="${p}"/><path class="hit" data-wire="${i}" d="${p}"/>`});
+  const now={};
+  S.p.forEach(c=>{
+    const H=ht(c),P=pins(c);let label=c.t,extra='',lx=36,ly=H/2+4;
+    if(sig.includes(c.t))now[c.t==='CLK'?'CLK':c.n]=c.t==='LED'?R.get(c.id+':0'):c.v;
+    if(c.t==='IN')label=`${c.n} = ${c.v}`;
+    if(c.t==='PSU')label=`${c.n}: ${c.v?5:0}V`;
+    if(c.t==='CLK')label='CLK '+c.v;
+    if(c.t==='LED'){const v=R.get(c.id+':0');label=c.n;lx=24;extra=`<circle class="${cls(v)}" cx="54" cy="24" r="10" style="fill-opacity:${v===1?1:.2}"/>`}
+    if(c.t==='SPDT'){label='';extra=`<path class="w" style="stroke:var(--ink)" d="M8 24L62 ${c.v?38:10}"/><text x="36" y="11">A</text><text x="36" y="46">B</text>`}
+    if(box(c)){
+      label=c.t==='BLK'?c.n:c.t==='SEG'?'':c.t;ly=H+13;
+      if(c.t!=='SEG')box(c).forEach((names,side)=>names.forEach((n,i)=>{extra+=`<text x="${side?55:17}" y="${P[side*nin(c)+i][1]+4}">${n}</text>`}));
+      else{const v=[0,1,2,3].reduce((a,i)=>a*2+(R.get(c.id+':'+i)===1?1:0),0);for(const k of DIG[v])extra+=`<path class="w h" d="${SEGP[k]}"/>`}
+    }
+    h+=`<g transform="translate(${c.x} ${c.y})" class="${sel&&sel.p===c.id?'sel':''}">${real&&c.t!=='SEG'?symbol(c,R):`<rect class="body" data-part="${c.id}" x="6" width="60" height="${H}" rx="${F[c.t]?14:5}"/>${extra}<text x="${lx}" y="${ly}">${label}</text>`}`;
+    P.forEach(([x,y],i)=>{const k=c.id+':'+i;h+=`<circle class="${cls(R.get(k))}" cx="${x}" cy="${y}" r="${pend===k?9:5}"/><circle class="hit" data-pin="${k}" cx="${x}" cy="${y}" r="7"/>`});
+    h+='</g>'});
+  if(JSON.stringify(now)!==JSON.stringify(hist[hist.length-1])){hist.push(now);if(hist.length>40)hist.shift()}
+  $('g').innerHTML=h;
+  $('g').setAttribute('transform',`translate(${pan.x} ${pan.y}) scale(${z})`);
+  const bad=S.w.some(w=>R.get(w[0])==='X');
+  $('msg').textContent=bad?T('تداخل: دو خروجی با مقدار متفاوت به یکدیگر وصل شده‌اند.'):!R.stable?T('مدار پایدار نمی‌شود (نوسان).'):pend?T('اکنون پایهٔ دوم را لمس کنید.'):note||(S.p.length?T('برای سیم‌کشی، دو پایه را به نوبت لمس کنید.'):T('از نوار بالا یک قطعه انتخاب کنید.'));
+  updateBar();
+  try{localStorage.setItem('lc-now',JSON.stringify(S))}catch(e){}
+}
+
+Object.keys(NAMES).forEach(t=>{const b=document.createElement('button');b.textContent=NAMES[t];b.onclick=()=>{
+  let x,y,i=0;const cols=Math.max(1,Math.floor($('s').clientWidth/110));
+  do{x=(20-pan.x)/z+(i%cols)*110;y=(16-pan.y)/z+Math.floor(i/cols)*100;i++}while(S.p.some(p=>Math.abs(p.x-x)<80&&Math.abs(p.y-y)<ht(p)+16));snap();
+  let n='';if(t==='IN'||t==='PSU'||t==='LED'){let j=0;do{n=t==='LED'?'L'+(j+1):String.fromCharCode(65+j);j++}while(S.p.some(p=>p.n===n))}
+  S.p.push({id:S.id++,t,x,y,n,v:0,o:null});note='';render()};$('parts').append(b)});
+
+const svg=$('s'),touch=new Map();let gap=0;
+svg.onpointerdown=e=>{touch.set(e.pointerId,[e.clientX,e.clientY]);svg.setPointerCapture(e.pointerId);
+  if(touch.size>1){drag=null;gap=0;return}
+  const d={...e.target.dataset},c=d.part&&S.p.find(p=>p.id==d.part);
+  drag={d,c,sx:e.clientX,sy:e.clientY,bx:c?c.x:pan.x,by:c?c.y:pan.y,moved:false}};
+svg.onpointermove=e=>{if(!touch.has(e.pointerId))return;touch.set(e.pointerId,[e.clientX,e.clientY]);
+  if(touch.size>1){const[a,b]=[...touch.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]),box=svg.getBoundingClientRect();
+    if(gap){const nz=Math.min(2.5,Math.max(.4,z*n/gap)),mx=(a[0]+b[0])/2-box.left,my=(a[1]+b[1])/2-box.top;pan.x=mx-(mx-pan.x)*nz/z;pan.y=my-(my-pan.y)*nz/z;z=nz;render()}
+    gap=n;return}
+  if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(!drag.moved&&Math.hypot(dx,dy)>8){drag.moved=true;if(drag.c)snap()}
+  if(!drag.moved||drag.d.pin)return;
+  if(drag.c){drag.c.x=Math.round((drag.bx+dx/z)/10)*10;drag.c.y=Math.round((drag.by+dy/z)/10)*10}else{pan.x=drag.bx+dx;pan.y=drag.by+dy}render()};
+svg.onpointercancel=e=>{touch.delete(e.pointerId);drag=null};
+svg.onpointerup=e=>{touch.delete(e.pointerId);if(!drag)return;const{d,c,moved}=drag;drag=null;if(moved)return;note='';
+  if(d.pin){if(!pend)pend=d.pin;else{if(pend!==d.pin&&!S.w.some(w=>w.includes(pend)&&w.includes(d.pin))){snap();S.w.push([pend,d.pin])}pend=null}sel=null}
+  else if(c){const again=sel&&sel.p===c.id;pend=null;
+    if(c.t==='IN'||c.t==='PSU'||c.t==='SPDT'){snap();c.v^=1}
+    else if(again&&F[c.t]&&c.t!=='NOT'){snap();const old=nin(c),n=old>3?2:old+1;c.n=String(n);
+      const fix=k=>{const[i,j]=k.split(':');return i!=c.id?k:+j===old?i+':'+n:+j<n?k:null};S.w=S.w.map(w=>w.map(fix)).filter(w=>w.every(Boolean))}
+    sel={p:c.id};if(F[c.t]&&c.t!=='NOT')note=T('برای تغییر تعداد ورودی، دوباره دروازه را لمس کنید.')}
+  else if(d.wire){sel={w:+d.wire};pend=null}
+  else sel=pend=null;
+  render()};
+
+$('del').onclick=()=>{if(!sel){note=T('ابتدا یک قطعه یا سیم را انتخاب کنید.')}else{snap();if(sel.p){S.p=S.p.filter(p=>p.id!==sel.p);S.w=S.w.filter(w=>!w.some(k=>k.split(':')[0]==sel.p))}else S.w.splice(sel.w,1)}sel=pend=null;render()};
+$('undo').onclick=()=>{if(undo.length){redo.push(JSON.stringify(S));S=JSON.parse(undo.pop());sel=pend=null;note=''}render()};
+let armed=0;
+$('clear').onclick=()=>{if(Date.now()-armed<3000){snap();S={p:[],w:[],id:1};sel=pend=null;pan={x:0,y:0};z=1;hist=[];note='';armed=0}else{armed=Date.now();note=T('برای پاک کردن، دکمه را دوباره لمس کنید.')}render()};
+
+function panel(title){const p=$('panel');p.innerHTML='';p.hidden=false;p.scrollTop=0;
+  const bar=el('div',title,p);bar.className='bar';const b=el('button',T('بازگشت'),bar);b.style.float=en?'right':'left';b.onclick=()=>p.hidden=true;
+  const pad=el('div','',p);pad.className='pad';return pad}
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+function expr(R,c,i,depth=0){
+  const k=R.find(c.id+':'+i),d=S.p.find(p=>(SRC[p.t]||F[p.t]||box(p))&&pins(p).slice(nin(p)).some((_,j)=>R.find(p.id+':'+(nin(p)+j))===k));
+  if(!d||depth>12)return'?';
+  if(SRC[d.t])return d.n||'CLK';
+  if(!F[d.t])return d.t==='BLK'?d.n:d.t;
+  const a=Array.from({length:nin(d)},(_,n)=>expr(R,d,n,depth+1));
+  if(d.t==='NOT')return a[0]+"'";
+  const m=a.join(d.t.endsWith('AND')?'·':d.t.includes('X')?' ⊕ ':' + ');
+  return d.t[0]==='N'||d.t==='XNOR'?'('+m+")'":'('+m+')';
+}
+function cover(ones){
+  let terms=ones.map(m=>[m,0]);const primes=[];
+  while(terms.length){const next=new Map(),used=new Set();
+    terms.forEach(([a,m],i)=>terms.forEach(([b,k],j)=>{const d=a^b;if(j>i&&m===k&&d&&!(d&(d-1))){next.set((a&~d)+','+(m|d),[a&~d,m|d]);used.add(i).add(j)}}));
+    terms.forEach((t,i)=>used.has(i)||primes.push(t));terms=[...next.values()]}
+  const left=new Set(ones),pick=[],hit=(m,p)=>(m&~p[1])===p[0];
+  while(left.size){let best,top=0;for(const p of primes){const k=[...left].filter(m=>hit(m,p)).length;if(k>top){top=k;best=p}}pick.push(best);left.forEach(m=>hit(m,best)&&left.delete(m))}
+  return pick;
+}
+const term=(v,m,names)=>names.map((x,i)=>{const b=1<<(names.length-1-i);return m&b?'':v&b?x:x+"'"}).filter(Boolean).join('·')||'1';
+function minimize(ones,names){
+  return ones.length?cover(ones).map(([v,m])=>term(v,m,names)).join(' + '):'0';
+}
+function kmap(p,ones,names){
+  const n=names.length,rv=n>>1,cv=n-rv,gray=k=>k>1?[0,1,3,2]:[0,1],bits=(v,k)=>v.toString(2).padStart(k,'0');
+  const groups=cover(ones),color=i=>`hsl(${(i*67+30)%360} 90% 60%)`;
+  const t=el('table','',p),head=el('tr','',t);
+  el('th',names.slice(0,rv).join('')+' \\ '+names.slice(rv).join(''),head);
+  gray(cv).forEach(c=>el('th',bits(c,cv),head));
+  gray(rv).forEach(r=>{const row=el('tr','',t);el('th',bits(r,rv),row);
+    gray(cv).forEach(c=>{const m=r<<cv|c,cell=el('td',ones.includes(m)?1:0,row);
+      groups.forEach(([v,mask],i)=>{if((m&~mask)===v)el('span','●',cell).style.color=color(i)})})});
+  groups.forEach(([v,mask],i)=>{el('p','● '+term(v,mask,names),p).style.cssText='direction:ltr;color:'+color(i)});
+}
+Object.assign(EN,{'جدول کارنو: ':'Karnaugh map: ','جدول کارنو برای ۲ تا ۴ ورودی رسم می‌شود.':'Karnaugh maps are drawn for 2 to 4 inputs.'});
+$('tt').onclick=()=>{
+  const p=panel(T('جدول درستی')),ins=S.p.filter(c=>c.t==='IN'||c.t==='PSU'),lamps=S.p.filter(c=>c.t==='LED');
+  if(S.p.some(c=>c.t==='CLK'||FF[c.t]))return el('p',T('برای مدار ترتیبی، از نمودار زمانی استفاده کنید.'),p);
+  if(!ins.length||!lamps.length||ins.length>8)return el('p',T('مدار باید ۱ تا ۸ ورودی و دست‌کم یک لامپ داشته باشد.'),p);
+  const keep=S.p.map(c=>[c.v,c.o]),t=el('table','',p),head=el('tr','',t),ones=lamps.map(()=>[]),ok=lamps.map(()=>true);
+  [...ins,...lamps].forEach(c=>el('th',c.n,head));
+  for(let r=0;r<1<<ins.length;r++){
+    ins.forEach((c,i)=>c.v=r>>(ins.length-1-i)&1);S.p.forEach(c=>c.o=null);
+    const R=solve(),row=el('tr','',t);
+    ins.forEach(c=>el('td',c.v,row));
+    lamps.forEach((c,i)=>{const v=R.get(c.id+':0');if(v===1)ones[i].push(r);if(v!==0&&v!==1||!R.stable)ok[i]=false;
+      el('td',!R.stable?T('نوسان'):v===undefined?T('شناور'):v===null?'?':v==='X'?T('تداخل'):v,row)});
+  }
+  S.p.forEach((c,i)=>[c.v,c.o]=keep[i]);
+  const R=solve();
+  lamps.forEach((c,i)=>{el('p',c.n+' = '+expr(R,c,0),p).dir='ltr';if(!ok[i])return;const names=ins.map(x=>x.n);el('p',T('ساده‌شده: ')+c.n+' = '+minimize(ones[i],names),p);
+    if(ins.length<2||ins.length>4)return el('p',T('جدول کارنو برای ۲ تا ۴ ورودی رسم می‌شود.'),p);
+    el('p',T('جدول کارنو: ')+c.n,p);kmap(p,ones[i],names)});
+};
+$('time').onclick=()=>{
+  const p=panel(T('نمودار زمانی')),names=Object.keys(hist[hist.length-1]||{});
+  if(!names.length)return el('p',T('مدار خالی است.'),p);
+  const w=74+hist.length*8;let m='';
+  names.forEach((n,row)=>{const y=row*32+24;let d='';hist.forEach((v,i)=>{if(v[n]===0||v[n]===1)d+=`${d&&(hist[i-1][n]===0||hist[i-1][n]===1)?'L':'M'}${64+i*8} ${y-v[n]*18}h8`});
+    m+=`<text x="30" y="${y-4}">${n}</text><path class="w h" d="${d}"/>`});
+  p.insertAdjacentHTML('beforeend',`<div dir="ltr" style="overflow-x:auto"><svg width="${w}" height="${names.length*32+10}" style="background:none;width:${w}px;flex:none;touch-action:auto">${m}</svg></div>`);
+};
+const saves=()=>{try{return JSON.parse(localStorage.getItem('lc-saves'))||{}}catch(e){return{}}};
+const store=o=>{try{localStorage.setItem('lc-saves',JSON.stringify(o));return true}catch(e){return false}};
+function library(msg=''){
+  const p=panel(T('کتابخانهٔ مدارها')),o=saves();let over='';
+  const input=el('input','',p);input.placeholder=T('نام مدار');input.value=S.name||'';
+  const add=el('button',T('ذخیرهٔ مدار فعلی'),p),status=el('p',msg,p);
+  add.onclick=()=>{const n=input.value.trim();
+    if(!n)return status.textContent=T('نام مدار را بنویسید.');
+    if(!S.p.length)return status.textContent=T('مدار خالی است.');
+    if(o[n]&&over!==n){over=n;return status.textContent=T('مداری با این نام وجود دارد. برای جایگزینی، دوباره لمس کنید.')}
+    S.name=n;o[n]={...S,date:Date.now()};
+    if(store(o))library(T('مدار ذخیره شد.'));else status.textContent=T('ذخیره ممکن نیست.')};
+  const names=Object.keys(o).sort((a,b)=>(o[b].date||0)-(o[a].date||0));
+  if(!names.length)el('p',T('کتابخانه خالی است.'),p);
+  names.forEach(n=>{const c=o[n],row=el('div','',p);row.className='item';
+    const info=el('div',n,row);el('small',c.p.length+T(' قطعه')+(c.date?' • '+new Date(c.date).toLocaleDateString({fa:'fa-IR',en:'en-GB',el:'el-GR'}[lang]):''),info);
+    el('button',T('باز کردن'),row).onclick=()=>{snap();hist=[];z=1;S={...c,name:n};sel=pend=null;pan={x:0,y:0};note='';$('panel').hidden=true;render()};
+    const d=el('button',T('حذف'),row);d.onclick=()=>{if(d.textContent===T('حذف'))return d.textContent=T('مطمئنید؟');delete o[n];store(o);library()}});
+  myBlocks(p,input);backup(p);el('p',T('مدارهای نمونه'),p);
+  DEMOS.forEach((d,i)=>{const row=el('div','',p);row.className='item';const info=el('div',(i+1)+'. '+(lang==='el'?ELD[i]:en?d[1]:d[0]),row);el('small',en?d[3]:d[2],info);el('button',T('باز کردن'),row).onclick=()=>openDemo(d)});
+}
+$('lib').onclick=()=>library();
+
+try{const s=JSON.parse(localStorage.getItem('lc-now'));if(s&&s.p)S=s}catch(e){}
+let running=true,speed=1;
+function tickClock(){S.p.forEach(c=>{if(c.t==='CLK')c.v^=1});render()}
+(function loop(){setTimeout(()=>{if(running&&S.p.some(c=>c.t==='CLK')&&$('panel').hidden&&!drag)tickClock();loop()},700/speed)})();
+Object.assign(EN,{'اشتراک':'Share','اشتراک‌گذاری مدار':'Share circuit','اشتراک به صورت عکس':'Share as image','اشتراک با پیوند':'Share as link','دریافت مدار':'Open a received circuit','پیوند دریافتی را اینجا بچسبانید':'Paste the received link here','باز کردن مدار':'Open circuit','پیوند نامعتبر است.':'The link is not valid.','کپی':'Copy','ارسال':'Send','کپی شد.':'Copied.','برای ذخیره، انگشت را روی تصویر نگه دارید.':'Press and hold the image to save it.','مدار دریافتی جایگزین مدار فعلی می‌شود.':'The received circuit will replace the current one.'});
+const WEB='https://amireza2010.github.io/logicsim-web/';
+function pack(C=S){
+  const ids=C.p.map(p=>p.id),end=k=>{const[i,n]=k.split(':');return[ids.indexOf(+i),+n]};
+  const o={p:C.p.map(c=>[c.t,Math.round(c.x),Math.round(c.y),c.v,c.n||'',...(c.def?[c.def]:[])]),w:C.w.map(([a,b])=>[...end(a),...end(b)])};
+  return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function build(o){
+  const p=o.p.map(([t,x,y,v,n],i)=>{if(!(t==='BLK'||Object.hasOwn(NAMES,t))||!Number.isFinite(x)||!Number.isFinite(y)||!/^[^<>&"']{0,8}$/.test(n))throw 0;const c={id:i+1,t,x,y,v:v?1:0,n,o:null};
+    if(t==='BLK'){c.def=o.p[i][5];const u=unpack(c.def);if(!u)throw 0;c.io=[side(u,'IN').map(q=>q.n),side(u,'LED').map(q=>q.n)]}return c});
+  const end=(i,n)=>{if(!Number.isInteger(i)||!Number.isInteger(n)||!p[i]||!pins(p[i])[n])throw 0;return p[i].id+':'+n};
+  return{p,w:o.w.map(([i,a,j,b])=>[end(i,a),end(j,b)]),id:p.length+1};
+}
+function unpack(text){
+  try{
+    const code=text.trim().split('#c=').pop().replace(/-/g,'+').replace(/_/g,'/');
+    return build(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code),c=>c.charCodeAt(0)))));
+  }catch(e){return null}
+}
+const DEMOS=[
+['دروازه‌های پایه','Basic gates','L1 = AND (هر دو یک)، L2 = OR (دست‌کم یکی یک)، L3 = NOT A (وارون A).','L1 = AND (both 1), L2 = OR (at least one 1), L3 = NOT A.','IN IN|AND OR NOT|LED LED LED','0>2 1>2.1 0>3 1>3.1 0>4 2>5 3>6 4>7'],
+['نیم‌جمع‌کننده','Half adder','دو بیت را جمع می‌کند: L1 حاصل‌جمع و L2 رقم نقلی است.','Adds two bits: L1 is the sum, L2 the carry.','IN IN|XOR AND|LED LED','0>2 1>2.1 0>3 1>3.1 2>4 3>5'],
+['تمام‌جمع‌کننده','Full adder','سه بیت A، B و نقلی ورودی C را جمع می‌کند: L1 حاصل‌جمع، L2 نقلی خروجی.','Adds A, B and carry-in C: L1 sum, L2 carry-out.','IN IN IN|XOR AND|XOR AND|OR LED|LED','0>3 1>3.1 0>4 1>4.1 3>5 2>5.1 3>6 2>6.1 4>7 6>7.1 5>8 7>9'],
+['نیم‌تفریق‌کننده','Half subtractor','B را از A کم می‌کند: L1 تفاضل و L2 قرض است.','Subtracts B from A: L1 difference, L2 borrow.','IN IN|XOR NOT|LED AND|LED','0>2 1>2.1 0>3 3>5 1>5.1 2>4 5>6'],
+['مقایسه‌گر ۱ بیتی','1-bit comparator','L1 یعنی A>B، L2 یعنی A=B و L3 یعنی A<B.','L1 means A>B, L2 A=B, L3 A<B.','IN IN|NOT NOT XNOR|AND AND|LED LED LED','0>2 1>3 0>4 1>4.1 0>5 3>5.1 2>6 1>6.1 5>7 4>8 6>9'],
+['بیت توازن','Parity bit','اگر تعداد ورودی‌های یک فرد باشد، لامپ روشن می‌شود. برای کشف خطا کاربرد دارد.','The lamp lights when an odd number of inputs are 1. Used for error detection.','IN IN IN|XOR*3|LED','0>3 1>3.1 2>3.2 3>4'],
+['رأی اکثریت','Majority vote','اگر دست‌کم دو ورودی از سه ورودی یک باشند، لامپ روشن می‌شود.','The lamp lights when at least two of three inputs are 1.','IN IN IN|AND AND AND|OR*3|LED','0>3 1>3.1 0>4 2>4.1 1>5 2>5.1 3>6 4>6.1 5>6.2 6>7'],
+['مالتی‌پلکسر ۲ به ۱','2:1 multiplexer','کلید C تعیین می‌کند: اگر صفر باشد A و اگر یک باشد B به لامپ می‌رسد.','C selects the lamp source: A when 0, B when 1.','IN IN IN|NOT AND AND|OR|LED','2>3 0>4 3>4.1 1>5 2>5.1 4>6 5>6.1 6>7'],
+['رمزگشای ۲ به ۴','2-to-4 decoder','با توجه به عدد دودویی AB فقط یکی از چهار لامپ روشن می‌شود.','Exactly one of four lamps lights, chosen by the binary number AB.','IN IN|NOT NOT|AND AND AND AND|LED LED LED LED','0>2 1>3 2>4 3>4.1 2>5 1>5.1 0>6 3>6.1 0>7 1>7.1 4>8 5>9 6>10 7>11'],
+['XOR با NAND','XOR from NAND','چهار دروازهٔ NAND یک XOR می‌سازند؛ نشان می‌دهد NAND دروازه‌ای جامع است.','Four NAND gates make an XOR, showing that NAND is universal.','IN IN|NAND|NAND NAND|NAND|LED','0>2 1>2.1 0>3 2>3.1 2>4 1>4.1 3>5 4>5.1 5>6'],
+['چراغ راه‌پله','Staircase light','دو کلید SPDT یک لامپ را کنترل می‌کنند؛ تغییر هر کلید وضعیت لامپ را عوض می‌کند.','Two SPDT switches control one lamp; flipping either one toggles it.','PSU|SPDT|SPDT|LED','0>1.0 1.1>2.1 1.2>2.2 2.0>3'],
+['قفل SR','SR latch','B را یک و سپس صفر کنید: L1 روشن می‌ماند. با A خاموش می‌شود. این ساده‌ترین حافظه است.','Set B to 1 then 0: L1 stays on. A resets it. The simplest memory.','IN IN|NOR NOR|LED LED','0>2 3>2.1 1>3.1 2>3 2>4 3>5'],
+['فلیپ‌فلاپ D','D flip-flop','مقدار A فقط در لبهٔ بالاروندهٔ پالس ساعت در L1 ذخیره می‌شود؛ L2 وارون آن است.','A is stored in L1 only on the rising clock edge; L2 is its inverse.','IN CLK|DFF|LED LED','0>2 1>2.1 2>3 2.3>4'],
+['شمارندهٔ ۴ بیتی','4-bit counter','چهار فلیپ‌فلاپ T از ۰ تا F می‌شمارند و نمایشگر عدد را نشان می‌دهد.','Four T flip-flops count 0 to F on the display.','CLK PSU|TFF TFF TFF TFF|SEG','1>2 1>3 1>4 1>5 0>2.1 2.3>3.1 3.3>4.1 4.3>5.1 5>6 4>6.1 3>6.2 2>6.3'],
+['شیفت رجیستر ۴ بیتی','4-bit shift register','با هر پالس ساعت، مقدار A یک لامپ جلوتر می‌رود.','On each clock pulse the value of A moves one lamp further.','IN CLK|DFF DFF DFF DFF|LED LED LED LED','0>2 2>3 3>4 4>5 1>2.1 1>3.1 1>4.1 1>5.1 2>6 3>7 4>8 5>9']];
+function demo([,,,,cols,wires]){
+  const p=[];let ins=0,lamps=0;
+  cols.split('|').forEach((col,x)=>{let y=0;col.split(' ').forEach(spec=>{
+    const[t,k]=spec.split('*'),c={id:p.length+1,t,x:x*112,y,v:t==='PSU'?1:0,n:k||'',o:null};
+    if(t==='IN'||t==='PSU')c.n=String.fromCharCode(65+ins++);
+    if(t==='LED')c.n='L'+ ++lamps;
+    p.push(c);y+=ht(c)+36})});
+  const w=wires.split(' ').map(q=>q.split('>').map((end,side)=>{const[i,k]=end.split('.'),c=p[i];return c.id+':'+(k??(side?0:nin(c)))}));
+  return{p,w,id:p.length+1};
+}
+function openDemo(d){
+  use(demo(d));
+  z=Math.min(1,($('s').clientWidth-24)/(Math.max(...S.p.map(c=>c.x))+80));pan={x:12,y:10};note=en?d[3]:d[2];render();
+}
+function backup(p){
+  el('p',T('پشتیبان‌گیری و بازیابی'),p);const box=el('textarea','',p);box.dir='ltr';box.style.width='100%';box.rows=3;
+  const out=el('button',T('ساخت و کپی پشتیبان'),p),back=el('button',T('بازیابی از کادر'),p),status=el('p','',p);
+  out.onclick=()=>{const o=saves();box.value=JSON.stringify(Object.entries(o).map(([n,c])=>[n,pack(c)]));box.select();if(document.execCommand('copy'))status.textContent=T('کپی شد.')};
+  back.onclick=()=>{try{const o=saves();for(const[n,code]of JSON.parse(box.value)){const c=unpack(code);if(!c)throw 0;let name=String(n);while(o[name])name+=' *';o[name]={...c,name,date:Date.now()}}if(store(o))library(T('بازیابی شد.'))}catch(e){status.textContent=T('متن پشتیبان نامعتبر است.')}};
+}
+function use(c){snap();hist=[];z=1;S=c;sel=pend=null;pan={x:0,y:0};note='';$('panel').hidden=true;render()}
+function shareImage(){
+  sel=pend=null;render();
+  const g=$('g'),b=g.getBBox(),x=b.x-15,y=b.y-15,w=b.width+30,h=b.height+30,k=Math.min(2,2000/Math.max(w,h));
+  const copy=g.cloneNode(true),from=g.querySelectorAll('*'),to=copy.querySelectorAll('*');
+  from.forEach((e,i)=>{const c=getComputedStyle(e);['fill','stroke','stroke-width','stroke-dasharray','fill-opacity','font-size','font-family','text-anchor'].forEach(n=>to[i].style.setProperty(n,c.getPropertyValue(n)))});
+  copy.querySelectorAll('.hit').forEach(e=>e.remove());copy.removeAttribute('transform');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*k}" height="${h*k}" viewBox="${x} ${y} ${w} ${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${getComputedStyle(document.body).backgroundColor}"/>${new XMLSerializer().serializeToString(copy)}</svg>`;
+  const img=new Image();
+  img.onload=()=>{
+    const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;cv.getContext('2d').drawImage(img,0,0);
+    const data=cv.toDataURL('image/png');
+    if(window.Android)return Android.image(data.split(',')[1]);
+    const p=panel(T('اشتراک به صورت عکس')),view=el('img','',p);view.src=data;view.style.maxWidth='100%';
+    el('p',T('برای ذخیره، انگشت را روی تصویر نگه دارید.'),p);
+    cv.toBlob(blob=>{const files=[new File([blob],'circuit.png',{type:'image/png'})];
+      if(navigator.canShare&&navigator.canShare({files}))el('button',T('ارسال'),p).onclick=()=>navigator.share({files}).catch(()=>{})});
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function shareMenu(){
+  const p=panel(T('اشتراک‌گذاری مدار'));
+  if(S.p.length){
+    el('button',T('اشتراک به صورت عکس'),p).onclick=shareImage;
+    el('p',T('اشتراک با پیوند'),p);
+    const url=(location.host.endsWith('github.io')?location.origin+location.pathname:WEB)+'#c='+pack();
+    const box=el('input','',p);box.readOnly=true;box.value=url;box.dir='ltr';
+    const copy=el('button',T('کپی'),p);copy.onclick=()=>{box.select();if(document.execCommand('copy'))copy.textContent=T('کپی شد.')};
+    if(window.Android||navigator.share)el('button',T('ارسال'),p).onclick=()=>window.Android?Android.text(url):navigator.share({text:url}).catch(()=>{});
+  }else el('p',T('مدار خالی است.'),p);
+  el('p',T('دریافت مدار'),p);
+  const input=el('input','',p);input.placeholder=T('پیوند دریافتی را اینجا بچسبانید');
+  const open=el('button',T('باز کردن مدار'),p),status=el('p','',p);
+  open.onclick=()=>{const c=unpack(input.value);if(c&&c.p.length)use(c);else status.textContent=T('پیوند نامعتبر است.')};
+}
+function incoming(){
+  if(!location.hash.startsWith('#c='))return;
+  const c=unpack(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!c){note=T('پیوند نامعتبر است.');return render()}
+  if(!S.p.length)return use(c);
+  const p=panel(T('دریافت مدار'));el('p',T('مدار دریافتی جایگزین مدار فعلی می‌شود.'),p);el('button',T('باز کردن مدار'),p).onclick=()=>use(c);
+}
+window.onhashchange=incoming;
+$('share').onclick=shareMenu;
+Object.assign(EN,{'فلیپ‌فلاپ D':'D flip-flop','فلیپ‌فلاپ JK':'JK flip-flop','فلیپ‌فلاپ T':'T flip-flop','نمایشگر ۷ قسمتی':'7-segment','جمع‌کننده':'Full adder','بازگشت تغییر':'Undo','نمودار زمانی':'Timing','برای تغییر تعداد ورودی، دوباره دروازه را لمس کنید.':'Tap the gate again to change its input count.','برای مدار ترتیبی، از نمودار زمانی استفاده کنید.':'Use the timing diagram for sequential circuits.','ساده‌شده: ':'Simplified: ','مدارهای نمونه':'Examples','نیم‌جمع‌کننده':'Half adder','شمارندهٔ ۴ بیتی':'4-bit counter','پشتیبان‌گیری و بازیابی':'Backup and restore','ساخت و کپی پشتیبان':'Create and copy backup','بازیابی از کادر':'Restore from box','بازیابی شد.':'Restored.','متن پشتیبان نامعتبر است.':'Invalid backup text.'});
+function route(x,y,d,X,Y,D){
+  if(d!==D&&(X-x)*d>=28)return`M${x} ${y}H${(x+X)/2}V${Y}H${X}`;
+  const a=x+14*d,b=X+14*D;
+  if(d===D){const m=d>0?Math.max(a,b):Math.min(a,b);return`M${x} ${y}H${m}V${Y}H${X}`}
+  return`M${x} ${y}H${a}V${(y+Y)/2}H${b}V${Y}H${X}`;
+}
+const NAMED=['IN','PSU','LED'];
+const mkb=f=>{const b=el('button','',$('bar2'));b.onclick=f;return b};
+const picked=()=>sel&&sel.p&&S.p.find(p=>p.id===sel.p);
+const bRn=mkb(()=>{const c=picked(),p=panel(T('نام‌گذاری')),i=el('input','',p);i.value=c.n;i.maxLength=8;const ok=el('button',T('ثبت نام'),p),status=el('p','',p);
+  ok.onclick=()=>{const n=i.value.trim();if(!/^[^<>&"']{1,8}$/.test(n)||n==='CLK'||S.p.some(q=>q!==c&&NAMED.includes(q.t)&&q.n===n))return status.textContent=T('نام تکراری یا نامعتبر است.');snap();c.n=n;hist=[];$('panel').hidden=true;render()}});
+const bRun=mkb(()=>{running=!running;render()}),bStep=mkb(()=>{running=false;tickClock()}),bSp=mkb(()=>{speed=speed>=4?.5:speed*2;render()});
+function updateBar(){
+  $('status').textContent=new Date().toTimeString().slice(0,5)+(ui==='a23'?'':'   ▂▄▆ ▮');
+  const c=picked(),named=!!c&&NAMED.includes(c.t),clk=S.p.some(p=>p.t==='CLK');
+  bRn.hidden=!named;bDup.hidden=!c;bDup.textContent=T('تکثیر');bRun.hidden=bStep.hidden=bSp.hidden=!clk;$('bar2').hidden=!c&&!clk;
+  bRn.textContent=T('نام‌گذاری');bRun.textContent=T(running?'توقف':'اجرا');bStep.textContent=T('گام');bSp.textContent=T('سرعت: ')+speed+'×';
+}
+const blocks=()=>{try{return JSON.parse(localStorage.getItem('lc-blocks'))||{}}catch(e){return{}}};
+const keepBlocks=o=>{try{localStorage.setItem('lc-blocks',JSON.stringify(o));return true}catch(e){return false}};
+function addBlock(name,def){
+  let c;try{c=build({p:[['BLK',0,0,0,name,def]],w:[]}).p[0]}catch(e){return}
+  snap();const y=Math.max(0,...S.p.map(p=>p.y+ht(p)+30));Object.assign(c,{id:S.id++,x:20,y});S.p.push(c);
+  pan={x:0,y:Math.min(0,150-y*z)};sel={p:c.id};$('panel').hidden=true;render();
+}
+function myBlocks(p,input){
+  el('p',T('قطعه‌های من'),p);const o=blocks();
+  const make=el('button',T('ساخت قطعه از مدار فعلی'),p),status=el('p',T('نام قطعه را در کادر بالا بنویسید (تا ۸ نویسه).'),p);
+  make.onclick=()=>{const n=input.value.trim(),a=side(S,'IN').length,b=side(S,'LED').length;
+    if(!/^[^<>&"']{1,8}$/.test(n))return status.textContent=T('نام قطعه را در کادر بالا بنویسید (تا ۸ نویسه).');
+    if(!a||!b||a>8||b>8||S.p.some(c=>c.t==='CLK'))return status.textContent=T('مدار باید ۱ تا ۸ ورودی و لامپ داشته باشد و پالس ساعت نداشته باشد.');
+    o[n]=pack();if(keepBlocks(o))library(T('قطعه ساخته شد.'));else status.textContent=T('ذخیره ممکن نیست.')};
+  Object.entries(o).forEach(([n,def])=>{const row=el('div','',p);row.className='item';el('div',n,row);
+    el('button',T('افزودن'),row).onclick=()=>addBlock(n,def);
+    const d=el('button',T('حذف'),row);d.onclick=()=>{if(d.textContent===T('حذف'))return d.textContent=T('مطمئنید؟');delete o[n];keepBlocks(o);library()}});
+}
+Object.assign(EN,{'نام‌گذاری':'Rename','ثبت نام':'Set name','نام تکراری یا نامعتبر است.':'Duplicate or invalid name.','توقف':'Pause','اجرا':'Run','گام':'Step','سرعت: ':'Speed: ','قطعه‌های من':'My parts','ساخت قطعه از مدار فعلی':'Make a part from this circuit','نام قطعه را در کادر بالا بنویسید (تا ۸ نویسه).':'Type the part name in the box above (up to 8 characters).','مدار باید ۱ تا ۸ ورودی و لامپ داشته باشد و پالس ساعت نداشته باشد.':'Needs 1 to 8 inputs and lamps, and no clock.','قطعه ساخته شد.':'Part created.','افزودن':'Add'});
+Object.assign(EN,{'تکثیر':'Duplicate','تنظیمات':'Settings','ظاهر':'Appearance','اندازهٔ قلم: ':'Font size: '});
+Object.assign(EL,{"Input": "Είσοδος", "0/5V Supply": "Πηγή 0/5V", "SPDT": "SPDT", "Lamp": "Λυχνία", "Clock": "Ρολόι", "Symbols: Standard": "Σύμβολα: Πρότυπα", "Symbols: Box": "Σύμβολα: Απλά", "Conflict: outputs with different values are connected.": "Σύγκρουση: συνδέθηκαν διαφορετικές έξοδοι.", "The circuit does not settle (oscillation).": "Το κύκλωμα ταλαντώνεται.", "Now tap the second pin.": "Πατήστε τον δεύτερο ακροδέκτη.", "To wire, tap two pins in turn.": "Για καλώδιο, πατήστε δύο ακροδέκτες.", "Choose a part from the top bar.": "Επιλέξτε εξάρτημα από πάνω.", "Select a part or wire first.": "Επιλέξτε πρώτα εξάρτημα ή καλώδιο.", "Tap the button again to clear.": "Πατήστε ξανά για διαγραφή.", "Back": "Πίσω", "Truth table": "Πίνακας αληθείας", "The circuit needs 1 to 8 inputs and at least one lamp.": "Χρειάζονται 1 έως 8 είσοδοι και μία λυχνία.", "Unstable": "Ασταθές", "Floating": "Ασύνδετο", "Conflict": "Σύγκρουση", "Circuit library": "Βιβλιοθήκη κυκλωμάτων", "Library": "Βιβλιοθήκη", "Circuit name": "Όνομα κυκλώματος", "Save current circuit": "Αποθήκευση κυκλώματος", "Enter a circuit name.": "Γράψτε όνομα.", "The circuit is empty.": "Το κύκλωμα είναι κενό.", "This name exists. Tap again to replace it.": "Το όνομα υπάρχει. Πατήστε ξανά για αντικατάσταση.", "Circuit saved.": "Αποθηκεύτηκε.", "Could not save.": "Η αποθήκευση απέτυχε.", "The library is empty.": "Η βιβλιοθήκη είναι κενή.", " parts": " εξαρτήματα", "Open": "Άνοιγμα", "Delete": "Διαγραφή", "Sure?": "Σίγουρα;", "Clear": "Καθαρισμός", "Logic Circuit Simulator": "Λογικά Κυκλώματα", "Share": "Κοινοποίηση", "Share circuit": "Κοινοποίηση κυκλώματος", "Share as image": "Ως εικόνα", "Share as link": "Ως σύνδεσμος", "Open a received circuit": "Άνοιγμα ληφθέντος κυκλώματος", "Paste the received link here": "Επικολλήστε τον σύνδεσμο", "Open circuit": "Άνοιγμα κυκλώματος", "The link is not valid.": "Μη έγκυρος σύνδεσμος.", "Copy": "Αντιγραφή", "Send": "Αποστολή", "Copied.": "Αντιγράφηκε.", "Press and hold the image to save it.": "Πατήστε παρατεταμένα για αποθήκευση.", "The received circuit will replace the current one.": "Θα αντικαταστήσει το τρέχον κύκλωμα.", "D flip-flop": "D flip-flop", "JK flip-flop": "JK flip-flop", "T flip-flop": "T flip-flop", "7-segment": "Οθόνη 7 τμημάτων", "Full adder": "Πλήρης αθροιστής", "Undo": "Αναίρεση", "Timing": "Χρονοδιάγραμμα", "Tap the gate again to change its input count.": "Πατήστε ξανά την πύλη για αλλαγή εισόδων.", "Use the timing diagram for sequential circuits.": "Για ακολουθιακά, δείτε το χρονοδιάγραμμα.", "Simplified: ": "Απλοποίηση: ", "Examples": "Παραδείγματα", "Backup and restore": "Αντίγραφο ασφαλείας", "Create and copy backup": "Δημιουργία και αντιγραφή", "Restore from box": "Επαναφορά από το πλαίσιο", "Restored.": "Επαναφέρθηκε.", "Invalid backup text.": "Μη έγκυρο αντίγραφο.", "Karnaugh map: ": "Χάρτης Karnaugh: ", "Karnaugh maps are drawn for 2 to 4 inputs.": "Χάρτης Karnaugh μόνο για 2 έως 4 εισόδους.", "Rename": "Μετονομασία", "Set name": "Ορισμός", "Duplicate or invalid name.": "Διπλό ή μη έγκυρο όνομα.", "Pause": "Παύση", "Run": "Εκκίνηση", "Step": "Βήμα", "Speed: ": "Ταχύτητα: ", "My parts": "Τα εξαρτήματά μου", "Make a part from this circuit": "Νέο εξάρτημα από το κύκλωμα", "Type the part name in the box above (up to 8 characters).": "Γράψτε όνομα πάνω (έως 8 χαρακτήρες).", "Needs 1 to 8 inputs and lamps, and no clock.": "Χρειάζονται 1–8 είσοδοι και λυχνίες, χωρίς ρολόι.", "Part created.": "Το εξάρτημα δημιουργήθηκε.", "Add": "Προσθήκη", "Duplicate": "Αντίγραφο", "Settings": "Ρυθμίσεις", "Appearance": "Εμφάνιση", "Font size: ": "Μέγεθος γραμμάτων: "});
+const ELD=["Βασικές πύλες", "Ημιαθροιστής", "Πλήρης αθροιστής", "Ημιαφαιρέτης", "Συγκριτής 1 bit", "Bit ισοτιμίας", "Πλειοψηφία", "Πολυπλέκτης 2:1", "Αποκωδικοποιητής 2→4", "XOR με NAND", "Φωτισμός σκάλας", "Μανδαλωτής SR", "D flip-flop", "Μετρητής 4 bit", "Καταχωρητής ολίσθησης 4 bit"];
+const HELP={"fa": [["از کجا شروع کنیم؟", "الکترونیک دیجیتال پایهٔ رایانه، گوشی، ساعت و بیشتر دستگاه‌های امروزی است. اگر تازه‌کار هستید، به این ترتیب پیش بروید:\n۱) سیگنال و اعداد دودویی\n۲) دروازه‌های منطقی\n۳) جبر بول و جدول کارنو\n۴) مدارهای ترکیبی\n۵) حافظه و مدارهای ترتیبی\nهر مطلب را هم‌زمان در برنامه بسازید و آزمایش کنید. آنچه خودتان بسازید بهتر در ذهن می‌ماند."], ["آنالوگ و دیجیتال", "کمیت آنالوگ پیوسته است و هر مقداری می‌گیرد؛ مانند دما، صدا یا ولتاژ میکروفون. سیگنال دیجیتال فقط سطوح مشخصی دارد. در منطق دودویی دو سطح داریم: صفر (پایین، خاموش، نادرست) و یک (بالا، روشن، درست).\nمزیت دیجیتال این است که نویز کوچک معنای سیگنال را تغییر نمی‌دهد، داده بدون افت کیفیت کپی می‌شود و طراحی مدارهای بزرگ منظم‌تر است.\nدر مدار واقعی هر سطح یک بازهٔ ولتاژ است. در خانوادهٔ TTL ورودی تا ۰٫۸ ولت صفر و از ۲ ولت به بالا یک است. در CMOS با تغذیهٔ ۵ ولت، این مرزها حدود ۱٫۵ و ۳٫۵ ولت هستند. ولتاژ میان این دو بازه نامعین است. برای تبدیل آنالوگ به دیجیتال از مبدل ADC و برای عکس آن از DAC استفاده می‌شود."], ["اعداد دودویی و مبناها", "در مبنای دو فقط رقم‌های 0 و 1 وجود دارند و ارزش هر رقم از راست دو برابر می‌شود: ۱، ۲، ۴، ۸، ۱۶، ۳۲ و ...\nمثال: 101101 = 32+8+4+1 = 45\nتبدیل ده‌دهی به دودویی: عدد را پی‌درپی بر ۲ تقسیم کنید و باقی‌مانده‌ها را از آخر به اول بنویسید.\nمبنای شانزده رقم‌های 0 تا 9 و A تا F دارد و هر رقم آن معادل ۴ بیت است: 45 = 0010 1101 = 2D\nمبنای هشت هر سه بیت را یک رقم می‌کند: 45 = 101 101 = 55\nهر ۸ بیت یک بایت است و ۲۵۶ حالت دارد."], ["حساب دودویی", "قواعد جمع: 0+0=0 ، 0+1=1 ، 1+1=10 (صفر و یک رقم نقلی) ، 1+1+1=11.\nاعداد منفی معمولاً با «مکمل دو» نمایش داده می‌شوند: همهٔ بیت‌ها را وارون کنید و یک واحد بیفزایید. مثال چهار بیتی: 5 = 0101، وارون آن 1010 و بنابراین 5- = 1011. با این روش تفریق همان جمع با عدد منفی است.\nدر کد BCD هر رقم ده‌دهی جداگانه با ۴ بیت نوشته می‌شود: 25 = 0010 0101.\nدر کد گری دو عدد پشت سر هم فقط در یک بیت تفاوت دارند."], ["دروازهٔ AND", "خروجی فقط وقتی یک است که همهٔ ورودی‌ها یک باشند. عبارت: Y = A·B\nحالت‌ها: 00→0 ، 01→0 ، 10→0 ، 11→1\nمانند دو کلید پشت سر هم (سری). کاربرد: شرط «هر دو»؛ مثلاً موتور وقتی روشن شود که درِ دستگاه بسته و کلید زده شده باشد. تراشهٔ نمونه: 7408"], ["دروازهٔ OR", "خروجی وقتی یک است که دست‌کم یک ورودی یک باشد. Y = A+B\nحالت‌ها: 00→0 ، 01→1 ، 10→1 ، 11→1\nمانند دو کلید موازی. کاربرد: زنگ خطری که با هر یک از چند حسگر فعال می‌شود. تراشه: 7432"], ["دروازهٔ NOT", "یک ورودی دارد و آن را وارون می‌کند: Y = A′\nحالت‌ها: 0→1 ، 1→0\nدایرهٔ کوچک در نمادها نشانهٔ وارون‌سازی است. تراشه: 7404"], ["دروازه‌های NAND و NOR", "NAND وارون AND است: Y = (A·B)′ و فقط در حالت 11 صفر می‌شود. تراشه: 7400\nNOR وارون OR است: Y = (A+B)′ و فقط در حالت 00 یک می‌شود. تراشه: 7402\nاین دو «جامع» هستند؛ یعنی هر مداری را می‌توان فقط با یکی از آن‌ها ساخت. با NAND: اتصال دو ورودی به هم NOT می‌دهد؛ NAND سپس NOT همان AND است؛ و وارون کردن دو ورودی پیش از NAND همان OR است."], ["دروازه‌های XOR و XNOR", "XOR وقتی یک است که ورودی‌ها متفاوت باشند: Y = A⊕B = A′·B + A·B′\nبا بیش از دو ورودی، وقتی تعداد یک‌ها فرد باشد خروجی یک است. کاربرد: جمع‌کننده، بیت توازن و وارون‌ساز کنترل‌پذیر. تراشه: 7486\nXNOR وارون آن است و برای تشخیص برابری به کار می‌رود. تراشه: 74266"], ["جبر بول", "اولویت عملگرها: پرانتز، سپس NOT، سپس AND و در پایان OR.\nقانون همانی: A+0=A ، A·1=A\nقانون تسلط: A+1=1 ، A·0=0\nخودتوانی: A+A=A ، A·A=A\nمتمم: A+A′=1 ، A·A′=0 ، (A′)′=A\nجابه‌جایی: A+B=B+A ، A·B=B·A\nشرکت‌پذیری: (A+B)+C=A+(B+C)\nتوزیع‌پذیری: A·(B+C)=A·B+A·C ، A+B·C=(A+B)·(A+C)\nجذب: A+A·B=A ، A·(A+B)=A ، A+A′·B=A+B\nدمورگان: (A·B)′=A′+B′ ، (A+B)′=A′·B′\nمثال ساده‌سازی: A·B + A·B′ = A·(B+B′) = A"], ["از جدول درستی تا مدار", "جدول درستی همهٔ حالت‌های ورودی را نشان می‌دهد؛ n ورودی، ۲ به توان n سطر دارد.\nبرای ساخت «مجموع حاصل‌ضرب‌ها» (SOP): هر سطری را که خروجی آن یک است به صورت حاصل‌ضرب بنویسید (ورودی صفر با علامت ′) و جمله‌ها را با + جمع کنید. مثال XOR: Y = A′·B + A·B′\nروش دیگر، «ضرب حاصل‌جمع‌ها» (POS)، از سطرهای صفر ساخته می‌شود.\nسپس عبارت را ساده کنید تا دروازه‌های کمتری لازم شود."], ["جدول کارنو، گام به گام", "۱) جدولی بکشید که سطر و ستون‌های آن به ترتیب گری باشند: 00، 01، 11، 10.\n۲) خروجی هر حالت را در خانهٔ آن بنویسید.\n۳) یک‌های مجاور را در مستطیل‌های ۱، ۲، ۴، ۸ یا ۱۶ تایی گروه کنید. لبه‌های روبه‌رو نیز مجاورند.\n۴) گروه‌ها تا حد ممکن بزرگ و تعدادشان کم باشد. هم‌پوشانی مجاز است.\n۵) در هر گروه فقط متغیرهایی را بنویسید که ثابت می‌مانند.\n۶) جملهٔ گروه‌ها را با + جمع کنید.\nمثال رأی اکثریت با سه ورودی: سه گروه دوتایی به دست می‌آید: Y = A·B + A·C + B·C"], ["جمع‌کننده و تفریق‌کننده", "نیم‌جمع‌کننده: S=A⊕B و C=A·B\nتمام‌جمع‌کننده رقم نقلی ورودی را هم می‌پذیرد: S=A⊕B⊕Ci و Co=A·B+Ci·(A⊕B)\nبا پشت سر هم گذاشتن تمام‌جمع‌کننده‌ها اعداد چندبیتی جمع می‌شوند؛ نقلی هر طبقه به طبقهٔ بعد می‌رود. تراشه: 7483\nنیم‌تفریق‌کننده: D=A⊕B و قرض Bo=A′·B"], ["انتخاب، رمزگشایی و مقایسه", "مالتی‌پلکسر با خط‌های انتخاب، یکی از ورودی‌ها را به خروجی می‌فرستد. در حالت ۲ به ۱: Y=A·S′+B·S. تراشه: 74151\nدی‌مالتی‌پلکسر برعکس، یک ورودی را به یکی از خروجی‌ها می‌فرستد.\nرمزگشا برای هر عدد دودویی یک خروجی را فعال می‌کند (74138). رمزگذار کار عکس را انجام می‌دهد. تراشهٔ 7447 عدد BCD را برای نمایشگر ۷ قسمتی رمزگشایی می‌کند.\nمقایسه‌گر مشخص می‌کند A بزرگ‌تر، مساوی یا کوچک‌تر از B است (7485).\nبیت توازن تعداد یک‌ها را زوج یا فرد می‌کند تا خطای یک بیت در انتقال داده کشف شود."], ["حافظه و قفل SR", "در مدار ترتیبی، خروجی به ورودی‌های فعلی و حالت قبلی وابسته است. این حافظه با بازخورد (برگرداندن خروجی به ورودی) ساخته می‌شود.\nقفل SR با دو NOR: اگر S=1 شود خروجی Q یک می‌شود؛ R=1 آن را صفر می‌کند؛ S=R=0 مقدار را نگه می‌دارد؛ S=R=1 مجاز نیست."], ["فلیپ‌فلاپ‌ها و پالس ساعت", "ساعت سیگنالی است که پیوسته صفر و یک می‌شود. فلیپ‌فلاپ‌های این برنامه فقط در لبهٔ بالارونده (تغییر از ۰ به ۱) عمل می‌کنند.\nD: مقدار ورودی D در Q ذخیره می‌شود. تراشه: 7474\nJK: با J=K=0 بدون تغییر، با J=1,K=0 یک، با J=0,K=1 صفر، و با J=K=1 وارون می‌شود. تراشه: 7476\nT: اگر T=1 باشد وارون می‌شود و اگر صفر باشد ثابت می‌ماند.\nدر مدار واقعی، داده باید کمی پیش از لبه (زمان برپایی) و کمی پس از آن (زمان نگهداشت) ثابت بماند."], ["شمارنده و شیفت رجیستر", "هر فلیپ‌فلاپ T با T=1 بسامد ساعت را نصف می‌کند. با چند طبقهٔ پشت سر هم شمارنده ساخته می‌شود: خروجی Q′ هر طبقه ساعت طبقهٔ بعد است. چهار طبقه از ۰ تا ۱۵ می‌شمارند. تراشه: 7490 (شمارندهٔ دهدهی)\nشیفت رجیستر زنجیره‌ای از فلیپ‌فلاپ‌های D با ساعت مشترک است و با هر پالس داده را یک خانه جلو می‌برد. برای تبدیل دادهٔ سری و موازی به کار می‌رود. تراشه: 74595"], ["نکات مدار واقعی", "هر دروازه تأخیر انتشار دارد (چند نانوثانیه) و اختلاف تأخیر مسیرها ممکن است پالس ناخواسته (مخاطره) بسازد.\nورودی آزاد در تراشهٔ واقعی مقدار نامشخص دارد؛ آن را با مقاومت به زمین یا تغذیه وصل کنید.\nخروجی دو دروازه را مستقیم به هم وصل نکنید.\nهر خروجی تعداد محدودی ورودی را تغذیه می‌کند (Fan-out).\nبرای LED مقاومت سری لازم است و کنار هر تراشه خازن حدود ۱۰۰ نانوفاراد قرار دهید.\nاین برنامه شبیه‌ساز منطقی است و تأخیر، جریان و نویز را محاسبه نمی‌کند."], ["ساخت نخستین مدار", "۱) دو «کلید ورودی»، یک AND و یک «لامپ» از نوار بالا اضافه کنید.\n۲) قطعات را با کشیدن مرتب کنید.\n۳) پایهٔ خروجی کلید A و سپس ورودی بالای AND را لمس کنید.\n۴) کلید B را به ورودی دیگر و خروجی AND را به لامپ وصل کنید.\n۵) با لمس کلیدها همهٔ چهار حالت را امتحان کنید.\n۶) «جدول درستی» را بزنید و نتیجه را مقایسه کنید."], ["ویرایش در برنامه", "حذف: قطعه یا سیم را لمس و «حذف» را بزنید. «بازگشت تغییر» و «انجام دوباره» تغییرها را عقب و جلو می‌برند. «تکثیر» از قطعهٔ انتخاب‌شده نسخه می‌سازد. «نام‌گذاری» نام ورودی و لامپ را عوض می‌کند. لمس دوبارهٔ دروازهٔ انتخاب‌شده تعداد ورودی را ۲ تا ۴ می‌کند. با دو انگشت بزرگ‌نمایی و با کشیدن زمینه جابه‌جا شوید. ⛶ مدار را هم‌اندازهٔ صفحه می‌کند."], ["قطعات برنامه", "کلید ورودی و منبع ۰/۵ ولت: با لمس بین صفر و یک تغییر می‌کنند.\nکلید SPDT: پایهٔ مشترک را به A یا B وصل می‌کند.\nلامپ: مقدار یک را با روشن شدن نشان می‌دهد.\nنمایشگر ۷ قسمتی: ورودی‌های ۸، ۴، ۲ و ۱ را به صورت 0 تا F نشان می‌دهد.\nپالس ساعت، فلیپ‌فلاپ‌ها، تمام‌جمع‌کننده و مالتی‌پلکسر نیز در دسترس‌اند.\nرنگ سیم: قرمز یک، آبی صفر، خاکستری شناور، زرد نامعلوم یا تداخل."], ["تحلیل مدار", "«جدول درستی» برای مدار ترکیبی، جدول، عبارت بولی، شکل ساده‌شده و جدول کارنو (۲ تا ۴ ورودی) را نشان می‌دهد. «نمودار زمانی» تغییر سیگنال‌ها را در طول زمان رسم می‌کند. با دکمه‌های توقف، گام و سرعت، ساعت را کنترل کنید."], ["ابزارها", "«ساخت مدار از عبارت»: عبارتی مانند (A+B)·C′ بنویسید تا مدار آن ساخته شود. حروف A تا H و علامت‌های + برای OR، * یا · برای AND، ^ برای XOR و ′ برای NOT پذیرفته می‌شوند.\n«تمرین»: برنامه یک جدول درستی می‌دهد و شما مدار آن را می‌سازید."], ["کتابخانه، اشتراک و تنظیمات", "در کتابخانه مدارها را ذخیره و باز کنید، نمونه‌ها را ببینید، از مدار خود قطعهٔ جدید بسازید و پشتیبان بگیرید. «اشتراک» عکس یا پیوند می‌سازد. «نماد» ظاهر قطعات را عوض می‌کند و ⚙ سبک و اندازهٔ قلم را."], ["رفع اشکال", "لامپ روشن نمی‌شود: سیم‌ها را دنبال کنید؛ سیم خاکستری منبع ندارد.\nسیم زرد: ورودی دروازه وصل نیست یا دو خروجی متضاد به هم رسیده‌اند.\nپیام نوسان: بازخوردی وارون‌کننده ساخته‌اید.\nقفل SR در آغاز نامعلوم است: یک بار S یا R را یک کنید."]], "en": [["Digital electronics", "Signals have only two levels, 0 and 1 (0 V and 5 V here), which resists noise and makes data easy to store and process. A binary digit is a bit; four bits weigh 8, 4, 2, 1, so 1011 is 11."], ["Gates and Boolean algebra", "AND needs all inputs at 1, OR at least one, NOT inverts. NAND and NOR are inverted AND and OR, and either can build any gate. XOR is 1 for an odd number of ones; XNOR inverts it. Rules: A+0=A, A·1=A, A+A′=1, A·A′=0. De Morgan: (A·B)′=A′+B′, (A+B)′=A′·B′."], ["Combinational circuits", "Outputs depend only on present inputs: adders, comparators, multiplexers, decoders. A Karnaugh map uses Gray order; group neighbouring ones in 1, 2, 4 or 8 to simplify."], ["Sequential circuits", "These have memory: SR latch, D, JK and T flip-flops (changing on the rising clock edge), counters and shift registers."], ["Using the app", "Add parts from the top bar, drag to move, tap two pins to wire, tap switches to toggle, tap a selected gate to change its inputs, pinch to zoom. ⛶ fits the circuit. Red is 1, blue 0, grey floating, yellow unknown or conflict."], ["Tools", "Truth table (with expression and Karnaugh map), timing diagram, clock pause and step, library with 15 examples, your own parts, backup, sharing, symbol styles, and ⚙ for appearance and font size."], ["More tools", "Redo, build a circuit from an expression such as (A+B)C′ (letters A to H), and practice mode that asks you to build a given truth table."]], "el": [["Ψηφιακά ηλεκτρονικά", "Τα σήματα έχουν δύο στάθμες, 0 και 1 (0 V και 5 V), με αντοχή στον θόρυβο. Τέσσερα bit έχουν βάρη 8, 4, 2, 1, άρα 1011 = 11."], ["Πύλες και άλγεβρα Boole", "AND: όλες οι είσοδοι 1. OR: τουλάχιστον μία. NOT: αντιστροφή. NAND, NOR: αντίστροφες, καθολικές πύλες. XOR: περιττό πλήθος άσων. De Morgan: (A·B)′=A′+B′."], ["Κυκλώματα", "Συνδυαστικά: η έξοδος εξαρτάται μόνο από τις τωρινές εισόδους (αθροιστές, πολυπλέκτες). Ακολουθιακά: έχουν μνήμη (SR, D, JK, T, μετρητές). Ο χάρτης Karnaugh απλοποιεί ομαδοποιώντας γειτονικούς άσους."], ["Χρήση", "Προσθέστε εξαρτήματα από πάνω, σύρετε, πατήστε δύο ακροδέκτες για καλώδιο, τσιμπήστε για ζουμ. Κόκκινο 1, μπλε 0, γκρι ασύνδετο, κίτρινο άγνωστο."], ["Εργαλεία", "Πίνακας αληθείας, χρονοδιάγραμμα, βιβλιοθήκη με παραδείγματα, δικά σας εξαρτήματα, κοινοποίηση και ⚙ για εμφάνιση και γράμματα."], ["Νέα εργαλεία", "Επανάληψη, κύκλωμα από έκφραση όπως (A+B)C′ και εξάσκηση με πίνακα αληθείας."]]};
+const UIS={a16:'Android 1.6',anna:'Symbian Anna',a23:'Android 2.3',hc:'Android 3.0',belle:'Symbian Belle'};
+let ui='a23',fs=14;try{ui=localStorage.getItem('lc-ui')||ui;fs=+localStorage.getItem('lc-fs')||fs}catch(e){}
+function look(){const h=document.documentElement;h.dataset.ui=ui;h.style.setProperty('--fs',fs+'px');try{localStorage.setItem('lc-ui',ui);localStorage.setItem('lc-fs',fs)}catch(e){}}
+function settings(){
+  const p=panel(T('تنظیمات'));el('h3',T('ظاهر'),p);
+  Object.entries(UIS).forEach(([k,n])=>el('button',(k===ui?'✓ ':'')+n,p).onclick=()=>{ui=k;look();dock();settings();render()});
+  el('h3',T('اندازهٔ قلم: ')+fs,p);
+  [['A−',-2],['A+',2]].forEach(([n,d])=>el('button',n,p).onclick=()=>{fs=Math.min(22,Math.max(12,fs+d));look();settings();render()});
+}
+function fit(){
+  if(!S.p.length)return;
+  const x=Math.min(...S.p.map(c=>c.x)),y=Math.min(...S.p.map(c=>c.y)),w=Math.max(...S.p.map(c=>c.x))+80-x,h=Math.max(...S.p.map(c=>c.y+ht(c)+18))-y;
+  z=Math.min(2,Math.max(.4,Math.min(($('s').clientWidth-24)/w,($('s').clientHeight-24)/h)||1));pan={x:12-x*z,y:12-y*z};render();
+}
+const bDup=mkb(()=>{
+  const c=picked();if(!c)return;snap();const d={...c,id:S.id++,x:c.x+20,y:c.y+ht(c)+20,o:null,u:undefined};
+  if(NAMED.includes(d.t)){let k=0;do{d.n=d.t==='LED'?'L'+(k+1):String.fromCharCode(65+k);k++}while(S.p.some(q=>q.n===d.n))}
+  S.p.push(d);sel={p:d.id};render();
+});
+$('gear').onclick=settings;$('fit').onclick=fit;
+$('help').onclick=()=>{const p=panel('?');HELP[lang].forEach(([a,b])=>{const d=el('details','',p);el('summary',a,d);el('p',b,d)})};
+Object.assign(EN,{"انجام دوباره": "Redo", "ابزار": "Tools", "ساخت مدار از عبارت": "Build from expression", "بساز": "Build", "عبارت نامعتبر است.": "Invalid expression.", "تمرین": "Practice", "مداری مطابق این جدول بسازید.": "Build a circuit that matches this table.", "چیدن ورودی‌ها و لامپ": "Place inputs and lamp", "بررسی مدار من": "Check my circuit", "سؤال جدید": "New question", "نمایش پاسخ": "Show answer", "درست است.": "Correct.", "هنوز درست نیست.": "Not yet.", "ورودی‌های لازم و یک لامپ قرار دهید.": "Add the inputs and a lamp."});
+Object.assign(EL,{"Redo": "Επανάληψη", "Tools": "Εργαλεία", "Build from expression": "Κύκλωμα από έκφραση", "Build": "Δημιουργία", "Invalid expression.": "Μη έγκυρη έκφραση.", "Practice": "Εξάσκηση", "Build a circuit that matches this table.": "Φτιάξτε κύκλωμα για τον πίνακα.", "Place inputs and lamp": "Τοποθέτηση εισόδων", "Check my circuit": "Έλεγχος", "New question": "Νέα ερώτηση", "Show answer": "Απάντηση", "Correct.": "Σωστό.", "Not yet.": "Όχι ακόμα.", "Add the inputs and a lamp.": "Βάλτε εισόδους και λυχνία."});
+$('redo').onclick=()=>{if(redo.length){undo.push(JSON.stringify(S));S=JSON.parse(redo.pop());sel=pend=null;note=''}render()};
+function fromExpr(text){
+  const q=text.toUpperCase().replace(/\s/g,''),p=[],w=[],vars={},rows=[];let i=0;
+  const add=(t,col,n='')=>{const c={id:p.length+1,t,x:col*100,y:rows[col]||0,v:0,n,o:null};rows[col]=c.y+ht(c)+30;p.push(c);if(p.length>60)throw 0;return{c,col}};
+  const link=(a,b,k)=>w.push([a.c.id+':'+nin(a.c),b.c.id+':'+k]);
+  const join=(t,a)=>{if(a.length<2)return a[0];const part=a.slice(0,4),g=add(t,Math.max(...part.map(x=>x.col))+1,String(part.length));part.forEach((x,k)=>link(x,g,k));return join(t,[g,...a.slice(4)])};
+  const neg=a=>{const g=add('NOT',a.col+1);link(a,g,0);return g};
+  const pNot=()=>{const ch=q[i++];let a;
+    if(ch==='!'||ch==='~')return neg(pNot());
+    if(ch==='('){a=pOr();if(q[i++]!==')')throw 0}
+    else if(/^[A-H]$/.test(ch||''))a=vars[ch]||(vars[ch]=add('IN',0,ch));
+    else throw 0;
+    while(q[i]&&"'′’".includes(q[i])){i++;a=neg(a)}return a};
+  const pAnd=()=>{const a=[pNot()];while(i<q.length&&!'+|^⊕)'.includes(q[i])){if('*·&.'.includes(q[i]))i++;a.push(pNot())}return join('AND',a)};
+  const pXor=()=>{let a=pAnd();while(q[i]==='^'||q[i]==='⊕'){i++;a=join('XOR',[a,pAnd()])}return a};
+  const pOr=()=>{const a=[pXor()];while(q[i]==='+'||q[i]==='|'){i++;a.push(pXor())}return join('OR',a)};
+  const out=pOr();if(i<q.length)throw 0;
+  link(out,add('LED',out.col+1,'L1'),0);
+  return{p,w,id:p.length+1};
+}
+let quiz;
+const newQuiz=()=>{const n=Math.random()<.5?2:3,ones=[];for(let r=0;r<1<<n;r++)if(Math.random()<.5)ones.push(r);if(!ones.length||ones.length===1<<n)return newQuiz();quiz={n,ones,names:['A','B','C'].slice(0,n)}};
+function practice(){
+  if(!quiz)newQuiz();
+  const{n,ones,names}=quiz,p=panel(T('تمرین'));el('p',T('مداری مطابق این جدول بسازید.'),p);
+  const t=el('table','',p),head=el('tr','',t);[...names,'L'].forEach(x=>el('th',x,head));
+  for(let r=0;r<1<<n;r++){const row=el('tr','',t);names.forEach((_,i)=>el('td',r>>(n-1-i)&1,row));el('td',ones.includes(r)?1:0,row)}
+  const status=el('p','',p),btn=(label,f)=>el('button',T(label),p).onclick=f;
+  btn('چیدن ورودی‌ها و لامپ',()=>use({p:[...names.map((x,i)=>({id:i+1,t:'IN',x:10,y:10+i*90,v:0,n:x,o:null})),{id:n+1,t:'LED',x:260,y:100,v:0,n:'L1',o:null}],w:[],id:n+2}));
+  btn('بررسی مدار من',()=>{
+    const ins=names.map(x=>S.p.find(c=>c.t==='IN'&&c.n===x)),lamp=S.p.find(c=>c.t==='LED');
+    if(ins.some(c=>!c)||!lamp)return status.textContent=T('ورودی‌های لازم و یک لامپ قرار دهید.');
+    const keep=ins.map(c=>c.v);let ok=true;
+    for(let r=0;r<1<<n;r++){ins.forEach((c,i)=>c.v=r>>(n-1-i)&1);S.p.forEach(c=>c.o=null);const R=solve();if(!R.stable||R.get(lamp.id+':0')!==(ones.includes(r)?1:0))ok=false}
+    ins.forEach((c,i)=>c.v=keep[i]);status.textContent=T(ok?'درست است.':'هنوز درست نیست.')});
+  btn('نمایش پاسخ',()=>status.textContent='L = '+minimize(ones,names));
+  btn('سؤال جدید',()=>{newQuiz();practice()});
+}
+$('tools').onclick=()=>{
+  const p=panel(T('ابزار'));el('h3',T('ساخت مدار از عبارت'),p);
+  const i=el('input','',p);i.placeholder='(A+B)·C′';i.dir='ltr';
+  const ok=el('button',T('بساز'),p),status=el('p','',p);
+  ok.onclick=()=>{let c;try{c=fromExpr(i.value)}catch(e){return status.textContent=T('عبارت نامعتبر است.')}use(c);fit()};
+  el('h3',T('تمرین'),p);el('button',T('تمرین'),p).onclick=practice;
+};
+Object.assign(EN,{'قطعات':'Parts','منو':'Menu'});Object.assign(EL,{Parts:'Εξαρτήματα',Menu:'Μενού'});
+const ICONS={lib:'📚',tt:'▦',sym:'⎍',del:'🗑',share:'📤',undo:'↶',time:'📈',clear:'✖',redo:'↷',tools:'🛠'};
+const shut=()=>document.body.classList.remove('p-open','m-open');
+const flip=c=>{const on=!document.body.classList.contains(c);shut();if(on)document.body.classList.add(c)};
+function dock(){const a=ui==='a16';shut();$('d-parts').textContent=a?'▲ '+T('قطعات'):'＋';$('d-menu').textContent=a?T('منو'):'☰';$('d-undo').hidden=$('d-fit').hidden=a}
+function decorate(){
+  Object.entries(ICONS).forEach(([k,v])=>$(k).dataset.i=v);
+  [...$('parts').children].forEach((b,i)=>{const c={id:0,t:Object.keys(NAMES)[i],v:0,n:''};b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 -2 72 ${ht(c)+4}">${symbol(c,{get(){}})}</svg>`)});
+  dock();
+}
+$('d-parts').onclick=()=>flip('p-open');$('d-menu').onclick=()=>flip('m-open');
+$('d-undo').onclick=()=>$('undo').onclick();$('d-fit').onclick=()=>fit();
+$('parts').onclick=shut;$('menu').onclick=e=>{if(e.target.id!=='clear')shut()};
+$('s-back').onclick=()=>{$('panel').hidden=true;shut()};$('s-home').onclick=()=>fit();$('s-recent').onclick=()=>library();
+$('s').addEventListener('pointerdown',shut);
+function relabel(){
+  const h=document.documentElement;h.lang=lang;h.dir=en?'ltr':'rtl';
+  document.title=$('title').textContent=T('شبیه‌ساز مدار منطقی')+' 1.4';
+  [...$('parts').children].forEach((b,i)=>b.textContent=T(Object.values(NAMES)[i]));
+  Object.entries({lib:'کتابخانه',tt:'جدول درستی',del:'حذف',clear:'پاک کردن',share:'اشتراک',undo:'بازگشت تغییر',time:'نمودار زمانی',redo:'انجام دوباره',tools:'ابزار'}).forEach(([k,v])=>$(k).textContent=T(v));
+  $('lang').textContent={fa:'English',en:'Ελληνικά',el:'فارسی'}[lang];symText();decorate();
+}
+$('lang').onclick=()=>{lang={fa:'en',en:'el',el:'fa'}[lang];en=lang!=='fa';try{localStorage.setItem('lc-lang',lang)}catch(e){}note='';relabel();render()};
+look();relabel();render();incoming();
+</script>
+</body>
+</html>
